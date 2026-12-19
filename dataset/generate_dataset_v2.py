@@ -1,3 +1,6 @@
+# Creates synthetic project management training examples.
+# Writes examples for model training and evaluation.
+
 import json,random,pathlib
 from collections import Counter
 ROOT=pathlib.Path(__file__).parent
@@ -5,7 +8,9 @@ r=random.Random(3407)
 domains=['office move','clinic','warehouse','solar installation','library','network upgrade','retail','research lab','website','school','laptop rollout','water system','food delivery','training centre']
 forms=['What is the {}?','Tell me about the {}','Could you identify the {}?','I need to know the {}','Where is the information about the {}?','Can you explain the {}?','pls tell me {}','what we have for {}','need info on {}','can u check {}']
 intents=[('doc_question','approval threshold'),('budget_status','budget position'),('task_deadlines','tasks due this week'),('record_purchase','record a purchase'),('weekly_report','weekly report'),('confirm','confirm the pending preview'),('cancel','cancel the pending request'),('smalltalk','hello'),('unclear','when'),('out_of_scope','tell me a space joke')]
+# Create a message with a role and content.
 def msg(role,content):return dict(role=role,content=content)
+# Add variations to example questions.
 def noise(q):
  level=r.choice(['clean','clean','light','medium','heavy']); orig=q
  if level!='clean':
@@ -14,6 +19,7 @@ def noise(q):
   if level in ['medium','heavy']:q=q.rstrip('?.')
   if level=='heavy':q=q.replace('the ','').replace('Can you','can u')
  return q,level if q!=orig else 'clean'
+# Write one example as a JSON line.
 def dump(f,rec):f.write(json.dumps(rec,ensure_ascii=False)+'\n')
 for split,start,end in [('train',0,800),('validation',800,900),('test',900,1000)]:
  for folder in ['data','conversations']:(ROOT/folder).mkdir(exist_ok=True)

@@ -1,3 +1,6 @@
+# Tracks new, changed and resolved risks.
+# Compares current workbook risks with saved history.
+
 """Local risk alerts. Run one check; scheduling and email are separate."""
 import argparse
 import json
@@ -10,26 +13,23 @@ from openpyxl import load_workbook
 
 
 def collect(facts, include_inactive=False):
+    # Create a dictionary of current budget and task risks.
     alerts = {}
     for r in facts['categories']:
         if not include_inactive and r['status'] == 'Within budget':
             continue
         key = 'budget:' + r['category']
-        alerts[key] = dict(status=r['status'], category=r['category'],
-                           budget=str(r['budget']), spent=str(r['spent']),
-                           forecast=None if r['forecast'] is None else str(r['forecast']),
-                           source=r['source'])
+        alerts[key] = dict(status=r['status'], category=r['category'], budget=str(r['budget']), spent=str(r['spent']), forecast=None if r['forecast'] is None else str(r['forecast']), source=r['source'])
     for t in facts['tasks']:
         if not include_inactive and t['risk'] not in {'Overdue', 'Due soon', 'No due date'}:
             continue
         key = 'task:' + str(t['Task ID'])
-        alerts[key] = dict(status=t['risk'], task=str(t['Task']),
-                           due=str(t['Due date'])[:10] if t['Due date'] else None,
-                           owner=str(t['Owner']), source=f"Tasks row {t['_row']}")
+        alerts[key] = dict(status=t['risk'], task=str(t['Task']), due=str(t['Due date'])[:10] if t['Due date'] else None, owner=str(t['Owner']), source=f"Tasks row {t['_row']}")
     return alerts
 
 
 def run(workbook, state, today=None):
+    # Compare risks with history and save the updated state.
     state = Path(state)
     old = json.loads(state.read_text(encoding='utf-8')) if state.exists() else {'active': {}, 'events': []}
     facts = report(workbook, today)
@@ -40,14 +40,12 @@ def run(workbook, state, today=None):
         for t in rows(book, 'Tasks'):
             key = 'task:' + str(t['Task ID'])
             if key not in all_items:
-                all_items[key] = dict(status=str(t['Status']), task=str(t['Task']),
-                    due=str(t['Due date'])[:10] if t['Due date'] else None,
-                    owner=str(t['Owner']), source=f"Tasks row {t['_row']}")
+                all_items[key] = dict(status=str(t['Status']), task=str(t['Task']), due=str(t['Due date'])[:10] if t['Due date'] else None, owner=str(t['Owner']), source=f"Tasks row {t['_row']}")
     finally:
         book.close()
     previous = old['active']
-    events = [dict(event='changed' if k in previous else 'new', key=k, **v) for k,v in current.items() if previous.get(k) != v]
-    events += [dict(event='resolved', key=k, **previous[k]) for k in sorted(previous.keys()-current.keys())]
+    events = [dict(event='changed' if k in previous else 'new', key=k, **v) for k, v in current.items() if previous.get(k) != v]
+    events += [dict(event='resolved', key=k, **previous[k]) for k in sorted(previous.keys() - current.keys())]
     stamp = datetime.now(timezone.utc).isoformat()
     for event in events:
         key = event['key']
@@ -57,7 +55,8 @@ def run(workbook, state, today=None):
         event['current_status'] = after.get('status', 'Not found in workbook')
         event['status'] = event['current_status']
         if not after and event['event'] == 'resolved':
-            event['event'] = 'removed'  # absence is not proof of resolution
+            # absence is not proof of resolution
+            event['event'] = 'removed'
         event['previous'] = before or None
         event['current'] = after or None
         if key.startswith('budget:'):
@@ -76,13 +75,12 @@ def run(workbook, state, today=None):
     fd, name = tempfile.mkstemp(dir=state.parent, suffix='.tmp')
     try:
         with os.fdopen(fd, 'w', encoding='utf-8') as f:
-            json.dump({'active':current,'events':old['events']+events}, f, indent=2)
+            json.dump({'active': current, 'events': old['events'] + events}, f, indent=2)
         os.replace(name, state)
     finally:
-        if os.path.exists(name): os.unlink(name)
+        if os.path.exists(name):
+            os.unlink(name)
     return events
-
-
 if __name__ == '__main__':
     p = argparse.ArgumentParser()
     p.add_argument('workbook', type=Path)
