@@ -50,6 +50,25 @@ def fast_route(message, context=None, categories=()):
     def decision(intent, **kwargs):
         # Handle decision.
         return dict(intent=intent, question=message, **kwargs)
+    # Route clear financial and task questions before asking the model.
+    q = re.sub(r'\bspnd\b', 'spent', q)
+    q = re.sub(r'\bmarkting\b', 'marketing', q)
+    if re.search(r'\b(?:spent|spend|expenditure|costs)\b', q) and re.search(r'\b(?:how much|what|show|total)\b', q):
+        matches = [c for c in categories if any(
+            re.search(r'\b' + re.escape(word) + r'\b', q)
+            for word in re.findall(r'[a-z]+', c.lower()) if len(word) > 3)]
+        if len(matches) == 1:
+            return decision('budget_status', category=matches[0])
+        if re.search(r'\b(?:total|overall)\b', q):
+            return decision('budget_status')
+    if re.search(r'\b(?:categories|category)\b', q) and re.search(r'\b(?:exceed|overrun|overspend)\b', q):
+        return decision('budget_overrun')
+    if re.search(r'\btasks?\b', q) and 'overdue' in q and 'policy' not in q:
+        return decision('task_deadlines', period='overdue')
+    if re.search(r'\b(?:actions|steps|recommendations)\b', q) and 'risk' in q:
+        return decision('risk_advice')
+    if 'mission' in q and 'vision' in q:
+        return decision('doc_question')
     # Metadata is authoritative for the selected project, not the model.
     if re.fullmatch("(?:(?:what is|what's) )?(?:(?:my|our|the|this|current|selected) )?project (?:name|title)|(?:what is|what's) (?:(?:my|our|the|this) )?project called|name of (?:(?:my|our|the|this) )?project", q):
         return decision('project_metadata', field='name')
@@ -128,6 +147,18 @@ def purchase_step(message, previous, categories):
     draft = {} if new_purchase(message) else dict(previous or {})
     q = message.strip().lower().rstrip('.!')
     updates = {}
+    initial = re.search(r'\b(?:purchase|buy)\s+(?:of\s+)?(\d+)\s+(.+?)\s+at\s+(?:BDT|RM|EUR)?\s*([\d,.]+)\s+each\b', message, re.I)
+    if initial:
+        draft = {}
+        updates.update(quantity=int(initial[1]), description=initial[2], unit_cost=initial[3])
+    if re.search(r'\b(?:has been|was|is) paid\b', q):
+        updates['status'] = 'Paid'
+    correction = re.search(r'\b(?:quantity|qty)\s+from\s+\d+\s+to\s+(\d+)\b', q)
+    if correction:
+        updates['quantity'] = int(correction[1])
+    for category in categories:
+        if re.search(r'\b(?:under|category(?: is)?\s*:?)\s+' + re.escape(category) + r'\b', message, re.I):
+            updates['category'] = category
     if q in {'paid', 'open'}:
         updates['status'] = q.title()
     status_match = re.search('\\b(?:payment )?status(?: is)?\\s*[:=]?\\s*(paid|open)\\b', q)
@@ -139,17 +170,28 @@ def purchase_step(message, previous, categories):
         updates['planned'] = False
     elif re.search('\\bplanned purchase\\b', q):
         updates['planned'] = True
+    # Explicit planned answers take priority over general wording.
+    planned = re.search(r'\bplanned(?: purchase)?\s*[:=]\s*(yes|no|true|false)\b', q)
+    if planned:
+        updates['planned'] = planned[1] in ('yes', 'true')
+    # Read the item name from a labelled field or correction.
+    description = re.search(r'(?:^|[;\n]|\.\s+)(?:set\s+)?(?:item\s+)?description\s*(?::|=|\bis\b|\bto\b)\s*([^;\n]+?)(?=\.\s|$|[;\n])', message, re.I)
+    if description:
+        updates['description'] = description[1].strip().rstrip('.')
     m = re.match('(?:actually[, ]+|correction[: ,]+)?(?:i|we) (?:bought|purchased) (\\d+) ([^.!;\\n,]+)', message.strip(), re.I)
     if m:
         updates.update(quantity=int(m[1]), description=m[2].rstrip('.!'))
     m = re.search('\\b(?:quantity|qty)(?: is| should be| to)?\\s*[:=]?\\s*(\\d+)\\b', message, re.I)
     if m:
         updates['quantity'] = int(m[1])
-    patterns = {'date': '\\b(\\d{4}-\\d{2}-\\d{2})\\b', 'unit_cost': '(?:each(?:\\s+[\\w-]+){0,5}\\s+costs?|unit (?:price|cost)(?: is| should be| to)?)\\s*[:=]?\\s*(?:BDT|RM)?\\s*([\\d,]+(?:\\.\\d+)?)', 'supplier': '(?:the )?supplier(?: name)?(?: is)?\\s*[:=]?\\s+(.+?)(?=\\.\\s|[;\\n]|$)', 'category': '(?:the )?category(?: is)?\\s*[:=]?\\s+(.+?)(?=\\.\\s|[;\\n]|$)', 'approval_ref': 'approval reference(?: is)?\\s*[:=]?\\s+([\\w-]+)', 'po_ref': '(?:purchase order reference|po_ref)(?: is)?\\s*[:=]?\\s+([\\w-]+)', 'tx_id': 'transaction ID(?: is)?\\s*[:=]?\\s+([\\w-]+)'}
+    patterns = {'date': '\\b(\\d{4}-\\d{2}-\\d{2})\\b', 'unit_cost': '(?:each(?:\\s+[\\w-]+){0,5}\\s+costs?|unit (?:price|cost)(?: is| should be| to)?)\\s*[:=]?\\s*(?:BDT|RM)?\\s*([\\d,]+(?:\\.\\d+)?)', 'supplier': '(?:the )?supplier(?: name)?(?: is)?\\s*[:=]?\\s+(.+?)(?=\\.\\s|[;\\n]|$)', 'category': '(?:the )?category(?: is)?\\s*[:=]?\\s+(.+?)(?=\\.\\s|[;\\n]|$)', 'approval_ref': 'approval reference(?: is)?\\s*[:=]?\\s+([\\w-]+)', 'po_ref': '(?:purchase order reference|po_ref)(?: is)?\\s*[:=]?\\s+([\\w-]+)', 'tx_id': 'transaction (?:ID|reference)(?: is)?\\s*[:=]?\\s+([\\w-]+)'}
     for field, pattern in patterns.items():
         m = re.search(pattern, message, re.I)
         if m:
             updates[field] = m[1].strip().rstrip('.')
+    # Stop supplier text at the next field in a combined message.
+    if 'supplier' in updates:
+        updates['supplier'] = re.split(r',\s*(?:and\s+)?(?:yes|no|approval|category|planned)\b', updates['supplier'], maxsplit=1, flags=re.I)[0]
     if 'unit_cost' in updates:
         updates['unit_cost'] = updates['unit_cost'].replace(',', '')
     if not updates:
@@ -170,8 +212,6 @@ def purchase_step(message, previous, categories):
         category = match_category(draft['category'], categories)
         if category:
             draft['category'] = category
-    if draft.get('status') == 'Paid' and (not draft.get('tx_id')):
-        draft['tx_id'] = 'TX-' + uuid.uuid4().hex
     return draft
 
 
@@ -247,11 +287,20 @@ def overall_forecast(cats, currency):
 def respond(message, thread, folder, path, project, actor, authorized):
     # Choose the requested action and update the conversation.
     mark_route('command')
+    # Read the workbook only once per message, never reuse old financial data.
+    snapshot = None
+
+    def facts_once():
+        nonlocal snapshot
+        if snapshot is None:
+            snapshot = report(path)
+        return snapshot
+
     history = thread['history']
     history.append({'role': 'user', 'content': message})
     try:
         command = message.strip().lower().rstrip('.!')
-        if command in {'cancel', 'cancel purchase', 'discard'} and thread['draft']:
+        if command in {'cancel', 'cancel purchase', 'cancel this purchase', 'cancel the purchase', 'discard', 'discard purchase'}:
             thread.update(draft=None, pending=None)
             reply = 'Purchase cancelled.'
         elif command in {'confirm', 'confirm and save', 'save it'}:
@@ -261,8 +310,16 @@ def respond(message, thread, folder, path, project, actor, authorized):
         elif command in {'thanks', 'thank you', 'thank you so much'}:
             reply = 'You are welcome!'
         else:
-            decision = fast_route(message, thread.get('context'), [r['category'] for r in report(path)['categories']])
-            if new_purchase(message):
+            name = str(project.get('name', '')).strip().casefold()
+            q = message.strip().casefold().rstrip('?.!')
+            if name and q in {'what is ' + name, 'tell me about ' + name, 'summarise the entire ' + name + ' project', 'summarize the entire ' + name + ' project'}:
+                decision = {'intent': 'doc_question', 'question': message}
+            else:
+                decision = fast_route(message, thread.get('context'))
+                # Category questions need the current workbook; document questions do not.
+                if decision is None or decision['intent'] == 'budget_status':
+                    decision = fast_route(message, thread.get('context'), [r['category'] for r in facts_once()['categories']])
+            if new_purchase(message) or re.search(r'\b(?:want to|need to|record a|record the|record) (?:purchase|buy)\s+(?:of\s+)?\d+', message, re.I):
                 decision = {'intent': 'record_purchase'}
             elif not thread['draft'] and re.match('\\s*(?:how (?:to|should we|can we)|suggest|recommend|propose)\\b', message, re.I) and (not re.search('\\b(?:purchase|payment|budget|cost|deadline|approval|save|record|delete)\\b', message, re.I)):
                 decision = {'intent': 'project_advice', 'question': message}
@@ -277,9 +334,9 @@ def respond(message, thread, folder, path, project, actor, authorized):
             if intent in {'budget_total', 'budget_status', 'budget_overrun'}:
                 raw = decision.get('category')
                 if raw:
-                    canonical = match_category(raw, [r['category'] for r in report(path)['categories']])
+                    canonical = match_category(raw, [r['category'] for r in facts_once()['categories']])
                     if not canonical:
-                        raise ValueError('Unknown or ambiguous budget category in ' + project['name'] + ': ' + str(raw) + '. Available categories: ' + ', '.join((r['category'] for r in report(path)['categories'])) + '. Please choose one of these categories.')
+                        raise ValueError('Unknown or ambiguous budget category in ' + project['name'] + ': ' + str(raw) + '. Available categories: ' + ', '.join((r['category'] for r in facts_once()['categories'])) + '. Please choose one of these categories.')
                     decision['category'] = canonical
             thread['context'] = {'intent': intent, 'category': decision.get('category')}
             if intent == 'record_purchase' or (thread['draft'] and intent == 'unclear'):
@@ -287,7 +344,7 @@ def respond(message, thread, folder, path, project, actor, authorized):
                     reply = 'Manager authentication is required to prepare a purchase.'
                 else:
                     thread['pending'] = None
-                    thread['draft'] = purchase_step(message, thread['draft'], [r['category'] for r in report(path)['categories']])
+                    thread['draft'] = purchase_step(message, thread['draft'], [r['category'] for r in facts_once()['categories']])
                     try:
                         thread['pending'] = preview(path, thread['draft'], project, actor)
                         reply = 'Review the purchase preview and confirm only if correct.'
@@ -310,12 +367,25 @@ def respond(message, thread, folder, path, project, actor, authorized):
                         value = ', '.join((str(x) for x in value))
                     labels = {'name': 'Project name', 'project_id': 'Project ID', 'currency': 'Project currency', 'owners': 'Project owners'}
                     reply = labels[field] + ': ' + str(value) + '. Source: project.json (selected project metadata).' if value else 'That detail is not available in the selected project metadata.'
+            elif intent == 'risk_advice':
+                facts = facts_once()
+                lines = ['Suggested actions (not approved policy):']
+                for item in facts['categories']:
+                    if item['forecast'] is None:
+                        lines.append(f"- Obtain remaining cost estimates for {item['category']}. Source: {item['source']}.")
+                    elif item['forecast'] > item['budget']:
+                        excess = money(item['forecast'] - item['budget'], project['currency'])
+                        lines.append(f"- Review {item['category']} commitments and remaining costs to address the forecast overrun of {excess}. Source: {item['source']}.")
+                for task in facts['tasks']:
+                    if task['risk'] == 'Overdue':
+                        lines.append(f"- Ask {task['Owner']} to review overdue task {task['Task ID']} {task['Task']}. Source: Tasks row {task['_row']}.")
+                reply = '\n'.join(lines)
             elif intent == 'project_advice':
                 reply = advice(folder / 'docs', question)
             elif intent == 'doc_question':
                 reply = answer(folder / 'docs', question)
             elif intent == 'next_tasks':
-                facts = report(path)
+                facts = facts_once()
                 active = sorted(facts['tasks'], key=lambda t: (not bool(t['Due date']), str(t['Due date'] or '')))
                 mine = [t for t in active if str(t['Owner']).strip().casefold() == actor.strip().casefold()]
                 selected = mine or active
@@ -323,7 +393,7 @@ def respond(message, thread, folder, path, project, actor, authorized):
                 lines = [f"{t['Task ID']} {t['Task']}: {t['risk']}; due {t['Due date'] or 'not specified'}; owner {t['Owner']}. Source: Tasks row {t['_row']}." for t in selected[:5]]
                 reply = heading + ' (as of ' + facts['as_of'] + '):\n\n' + '\n\n'.join(lines or ['No open tasks.'])
             elif intent in {'budget_total', 'budget_overrun'}:
-                facts = report(path)
+                facts = facts_once()
                 currency = project['currency']
                 cats = facts['categories']
                 category = decision.get('category')
@@ -344,7 +414,7 @@ def respond(message, thread, folder, path, project, actor, authorized):
                     lines.append(overall_forecast(cats, currency))
                     reply = '\n\n'.join([lines[-1]] + lines[:-1] if not category else lines)
             elif intent in {'budget_status', 'task_deadlines', 'weekly_report'}:
-                facts = report(path)
+                facts = facts_once()
                 currency = project['currency']
                 lines = []
                 if intent != 'task_deadlines':

@@ -9,7 +9,23 @@ from search_pdfs import extracted, signature
 def direct_answer(folder, question):
     # Return a direct answer only when the document supports it.
     q = ' '.join(question.casefold().strip(' ?. !').split())
-    overview = bool(re.fullmatch('(?:explain|describe|tell me about) (?:the )?(?:[\\w-]+ )?project(?: in detail)?', q))
+    # Read complete charter sections rather than cutting a sentence in half.
+    if re.search(r'\b(?:mission|vision)\b', q) or q.startswith('what is '):
+        for page in extracted(signature(folder)):
+            if page['file'] != 'project_charter.pdf':
+                continue
+            body = page['text']
+            section = None
+            if 'mission' in q or 'vision' in q:
+                section = re.search(r'Mission and vision\n(.*?)(?=\nGovernance|\Z)', body, re.S)
+            else:
+                name = q[8:].strip()
+                if name and re.search(r'\b' + re.escape(name) + r' is\b', body, re.I):
+                    section = re.search(r'Purpose and scope\n(.*?)(?=\nMission and vision|\Z)', body, re.S)
+            if section:
+                fact = ' '.join(section[1].split())
+                return fact + f" [S1]\n\n[S1] {page['file']}, page {page['page']}"
+    overview = bool(re.fullmatch('(?:explain|describe|tell me about|summari[sz]e) (?:the )?(?:entire )?(?:[\\w-]+ )?project(?: in detail)?', q))
     courses = bool(re.fullmatch('what (?:courses|services|courses and services) do we offer|what we offer', q))
     if not (overview or courses):
         # Return source sentences only for narrowly defined factual requests.
