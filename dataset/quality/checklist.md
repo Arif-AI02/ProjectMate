@@ -1,0 +1,12 @@
+# V3 quality gates
+- [x] Expand document fact inventory
+- [x] Remove exact duplicate single-turn message sequences
+- [x] Check JSON, roles, project separation and cross-split exact matches
+- [x] Generate 500 review samples
+- [ ] Improve natural conversation diversity and router wording
+- [ ] Check semantic duplicates and leakage
+- [ ] Verify factual answers, numerical labels and citations
+- [ ] Review 500 examples independently
+- [ ] Verify deployment prompts and tokenizer lengths
+- [ ] Collect independent real documents
+- [ ] Approve for training

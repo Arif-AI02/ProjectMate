@@ -1,0 +1,11 @@
+{
+  "project_id": "SL-001",
+  "name": "StartLine",
+  "currency": "BDT",
+  "timezone": "Asia/Dhaka",
+  "owners": [
+    "Md Ariful Islam",
+    "Co-founder"
+  ],
+  "workbook": "budget.xlsx"
+}

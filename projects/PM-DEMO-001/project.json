@@ -1,0 +1,10 @@
+{
+  "project_id": "PM-DEMO-001",
+  "name": "Malaysia laptop refresh",
+  "currency": "RM",
+  "timezone": "Asia/Kuala_Lumpur",
+  "owners": [
+    "Demo Manager"
+  ],
+  "workbook": "budget.xlsx"
+}

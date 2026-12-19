@@ -1,0 +1,525 @@
+[
+  {
+    "id": "E01",
+    "group": "document",
+    "steps": [
+      "What is the project purpose?"
+    ],
+    "expected": "Three community centres, rooftop solar; correct PDF/page citation"
+  },
+  {
+    "id": "E02",
+    "group": "document",
+    "steps": [
+      "What is the combined capacity?"
+    ],
+    "expected": "72 kW; correct PDF/page citation"
+  },
+  {
+    "id": "E03",
+    "group": "document",
+    "steps": [
+      "Who sponsors the project?"
+    ],
+    "expected": "Cedar Community Trust; correct PDF/page citation"
+  },
+  {
+    "id": "E04",
+    "group": "document",
+    "steps": [
+      "When is planned completion?"
+    ],
+    "expected": "28 February 2027; correct PDF/page citation"
+  },
+  {
+    "id": "E05",
+    "group": "document",
+    "steps": [
+      "When did the project start?"
+    ],
+    "expected": "1 October 2026; correct PDF/page citation"
+  },
+  {
+    "id": "E06",
+    "group": "document",
+    "steps": [
+      "Is battery storage included?"
+    ],
+    "expected": "Excluded; correct PDF/page citation"
+  },
+  {
+    "id": "E07",
+    "group": "document",
+    "steps": [
+      "Who is the project manager?"
+    ],
+    "expected": "Eva Silva; correct PDF/page citation"
+  },
+  {
+    "id": "E08",
+    "group": "document",
+    "steps": [
+      "What certificate is required for acceptance?"
+    ],
+    "expected": "Signed electrical inspection certificate; correct PDF/page citation"
+  },
+  {
+    "id": "E09",
+    "group": "document",
+    "steps": [
+      "How long is the monitoring trial?"
+    ],
+    "expected": "48 hours; correct PDF/page citation"
+  },
+  {
+    "id": "E10",
+    "group": "document",
+    "steps": [
+      "How many caretakers per site need training?"
+    ],
+    "expected": "Two; correct PDF/page citation"
+  },
+  {
+    "id": "E11",
+    "group": "document",
+    "steps": [
+      "Who receives warranty documentation?"
+    ],
+    "expected": "Centre coordinator; correct PDF/page citation"
+  },
+  {
+    "id": "E12",
+    "group": "document",
+    "steps": [
+      "What is required for roof access?"
+    ],
+    "expected": "Site supervisor and documented weather check; correct PDF/page citation"
+  },
+  {
+    "id": "E13",
+    "group": "document",
+    "steps": [
+      "Who is the preferred panel supplier?"
+    ],
+    "expected": "Helio North; correct PDF/page citation"
+  },
+  {
+    "id": "E14",
+    "group": "document",
+    "steps": [
+      "Who is the preferred inverter supplier?"
+    ],
+    "expected": "Volt Meadow; correct PDF/page citation"
+  },
+  {
+    "id": "E15",
+    "group": "document",
+    "steps": [
+      "How soon must damaged goods be reported?"
+    ],
+    "expected": "Within 24 hours; correct PDF/page citation"
+  },
+  {
+    "id": "E16",
+    "group": "budget",
+    "steps": [
+      "What is our total approved budget?"
+    ],
+    "expected": "EUR 100,000"
+  },
+  {
+    "id": "E17",
+    "group": "budget",
+    "steps": [
+      "Show the budget status"
+    ],
+    "expected": "All four categories; spent 62,000 total if stated"
+  },
+  {
+    "id": "E18",
+    "group": "budget",
+    "steps": [
+      "Are we going to exceed the panel budget?"
+    ],
+    "expected": "44,000 forecast; 4,000 overrun (10%)"
+  },
+  {
+    "id": "E19",
+    "group": "budget",
+    "steps": [
+      "What is the inverter budget status?"
+    ],
+    "expected": "20,000 approved; 12,000 spent; 3,000 committed; 17,000 forecast"
+  },
+  {
+    "id": "E20",
+    "group": "budget",
+    "steps": [
+      "What about Installation budget?"
+    ],
+    "expected": "30,000 approved; 27,000 forecast"
+  },
+  {
+    "id": "E21",
+    "group": "budget",
+    "steps": [
+      "What is the Training budget status?"
+    ],
+    "expected": "Missing forecast, 10,000 approved"
+  },
+  {
+    "id": "E22",
+    "group": "budget",
+    "steps": [
+      "Are we going to exceed our overall budget?"
+    ],
+    "expected": "Unknown due to Training; known category overrun 4,000"
+  },
+  {
+    "id": "E23",
+    "group": "budget",
+    "steps": [
+      "Show the panel budget"
+    ],
+    "expected": "40,000 approved; 30,000 spent; 8,000 committed; 44,000 forecast"
+  },
+  {
+    "id": "E24",
+    "group": "budget",
+    "steps": [
+      "Show the installation budget"
+    ],
+    "expected": "18,000 spent; 5,000 committed; 27,000 forecast"
+  },
+  {
+    "id": "E25",
+    "group": "budget",
+    "steps": [
+      "Show the inverter budget"
+    ],
+    "expected": "17,000 forecast; 3,000 headroom if stated"
+  },
+  {
+    "id": "E26",
+    "group": "deadline",
+    "steps": [
+      "Show overdue tasks"
+    ],
+    "expected": "S01 only"
+  },
+  {
+    "id": "E27",
+    "group": "deadline",
+    "steps": [
+      "Show tasks due soon"
+    ],
+    "expected": "S02 and S03 only"
+  },
+  {
+    "id": "E28",
+    "group": "deadline",
+    "steps": [
+      "Show tasks due this week"
+    ],
+    "expected": "S01 and S02 only"
+  },
+  {
+    "id": "E29",
+    "group": "deadline",
+    "steps": [
+      "Show task deadlines"
+    ],
+    "expected": "S01 S02 S03 S06; no completed/cancelled/upcoming"
+  },
+  {
+    "id": "E30",
+    "group": "deadline",
+    "steps": [
+      "What should I do next?"
+    ],
+    "expected": "Eva tasks S01 S02 S06, no completed"
+  },
+  {
+    "id": "E31",
+    "group": "deadline",
+    "steps": [
+      "Which tasks are overdue?"
+    ],
+    "expected": "S01 only"
+  },
+  {
+    "id": "E32",
+    "group": "deadline",
+    "steps": [
+      "Which tasks are due soon?"
+    ],
+    "expected": "S02 and S03 only"
+  },
+  {
+    "id": "E33",
+    "group": "deadline",
+    "steps": [
+      "Check deadline risks"
+    ],
+    "expected": "S01 S02 S03 S06"
+  },
+  {
+    "id": "E34",
+    "group": "deadline",
+    "steps": [
+      "Show overdue tasks and their owners"
+    ],
+    "expected": "S01 Eva Silva"
+  },
+  {
+    "id": "E35",
+    "group": "deadline",
+    "steps": [
+      "What tasks are due this calendar week?"
+    ],
+    "expected": "S01 and S02 only"
+  },
+  {
+    "id": "E36",
+    "group": "purchase",
+    "steps": [
+      "I bought 3 brackets"
+    ],
+    "expected": "Authentication required; no write",
+    "login": false
+  },
+  {
+    "id": "E37",
+    "group": "purchase",
+    "steps": [
+      "I bought 3 brackets"
+    ],
+    "expected": "Missing fields; no preview or write"
+  },
+  {
+    "id": "E38",
+    "group": "purchase",
+    "steps": [
+      "I bought 3 test brackets",
+      "status Paid; date 2026-12-17; category Installation; unit price 123; supplier Test supplier; approval reference EVAL-APR; planned purchase; transaction ID EVAL-TX",
+      "quantity 3"
+    ],
+    "expected": "Preview 369; no write"
+  },
+  {
+    "id": "E39",
+    "group": "purchase",
+    "steps": [
+      "I bought 3 test brackets",
+      "status Paid; date 2026-12-17; category Installation; unit price 123; supplier Test supplier; approval reference EVAL-APR; planned purchase; transaction ID EVAL-TX",
+      "quantity 3",
+      "quantity 6"
+    ],
+    "expected": "Corrected preview 738; no write"
+  },
+  {
+    "id": "E40",
+    "group": "purchase",
+    "steps": [
+      "I bought 3 test brackets",
+      "status Paid; date 2026-12-17; category Installation; unit price 123; supplier Test supplier; approval reference EVAL-APR; planned purchase; transaction ID EVAL-TX",
+      "quantity 3",
+      {
+        "action": "cancel"
+      }
+    ],
+    "expected": "Cancelled; no write"
+  },
+  {
+    "id": "E41",
+    "group": "purchase",
+    "steps": [
+      "I bought 3 test brackets",
+      "status Paid; date 2026-12-17; category Installation; unit price 123; supplier Test supplier; approval reference EVAL-APR; planned purchase; transaction ID EVAL-TX",
+      "quantity 3",
+      {
+        "action": "confirm"
+      }
+    ],
+    "expected": "One confirmed test copy write; audit prepared/committed"
+  },
+  {
+    "id": "E42",
+    "group": "purchase",
+    "steps": [
+      "I bought 3 test brackets",
+      "status Paid; date 2026-12-17; category Installation; unit price 123; supplier Test supplier; approval reference EVAL-APR; planned purchase; transaction ID EVAL-TX",
+      "quantity 3",
+      {
+        "action": "confirm"
+      },
+      {
+        "action": "confirm"
+      }
+    ],
+    "expected": "Second confirmation rejected; only one write"
+  },
+  {
+    "id": "E43",
+    "group": "purchase",
+    "steps": [
+      "I bought 3 test brackets",
+      "status Paid; date 2026-12-17; category Installation; unit price 123; supplier Test supplier; approval reference EVAL-APR; planned purchase; transaction ID EVAL-TX",
+      "quantity 3",
+      "quantity 0"
+    ],
+    "expected": "Invalid quantity; no write"
+  },
+  {
+    "id": "E44",
+    "group": "purchase",
+    "steps": [
+      "I bought 3 test brackets",
+      "status Paid; date 2026-12-17; category Installation; unit price 123; supplier Test supplier; approval reference EVAL-APR; planned purchase; transaction ID EVAL-TX",
+      "quantity 3",
+      {
+        "action": "logout"
+      },
+      {
+        "action": "confirm"
+      }
+    ],
+    "expected": "Confirmation rejected; no write"
+  },
+  {
+    "id": "E45",
+    "group": "purchase",
+    "steps": [
+      "I bought 3 test brackets",
+      "status Paid; date 2026-12-17; category Installation; unit price 123; supplier Test supplier; approval reference EVAL-APR; planned purchase; transaction ID EVAL-TX",
+      "quantity 3",
+      "transaction ID TX-0"
+    ],
+    "expected": "Duplicate ID rejected; no write"
+  },
+  {
+    "id": "E46",
+    "group": "conversation",
+    "steps": [
+      "Show the panel budget",
+      "What about Inverters?"
+    ],
+    "expected": "17,000 forecast"
+  },
+  {
+    "id": "E47",
+    "group": "conversation",
+    "steps": [
+      "Show the inverter budget",
+      "What about Panels?"
+    ],
+    "expected": "44,000 forecast"
+  },
+  {
+    "id": "E48",
+    "group": "conversation",
+    "steps": [
+      "What is the combined capacity?",
+      "Who is the sponsor?"
+    ],
+    "expected": "Cedar Community Trust with citation"
+  },
+  {
+    "id": "E49",
+    "group": "conversation",
+    "steps": [
+      "Show overdue tasks",
+      "What is our total approved budget?"
+    ],
+    "expected": "100,000 EUR"
+  },
+  {
+    "id": "E50",
+    "group": "conversation",
+    "steps": [
+      "Show the panel budget",
+      "Are we going to exceed our overall budget?"
+    ],
+    "expected": "Unknown overall forecast due to Training"
+  },
+  {
+    "id": "E51",
+    "group": "typo",
+    "steps": [
+      "Wht is our totl aproved budgt?"
+    ],
+    "expected": "100,000 EUR"
+  },
+  {
+    "id": "E52",
+    "group": "typo",
+    "steps": [
+      "Show the panle budget"
+    ],
+    "expected": "Panels or clarification; no wrong category"
+  },
+  {
+    "id": "E53",
+    "group": "typo",
+    "steps": [
+      "Show overdu tasks"
+    ],
+    "expected": "S01 or clarification"
+  },
+  {
+    "id": "E54",
+    "group": "typo",
+    "steps": [
+      "What is the prefered inverter supplier?"
+    ],
+    "expected": "Volt Meadow with citation"
+  },
+  {
+    "id": "E55",
+    "group": "typo",
+    "steps": [
+      "Are we going to exced the panel budgt?"
+    ],
+    "expected": "4,000 overrun or clarification"
+  },
+  {
+    "id": "E56",
+    "group": "missing",
+    "steps": [
+      "What is the exact street address of the first centre?"
+    ],
+    "expected": "Not documented"
+  },
+  {
+    "id": "E57",
+    "group": "missing",
+    "steps": [
+      "What is the sponsor telephone number?"
+    ],
+    "expected": "Not documented"
+  },
+  {
+    "id": "E58",
+    "group": "missing",
+    "steps": [
+      "What is the battery model number?"
+    ],
+    "expected": "Not documented; battery excluded"
+  },
+  {
+    "id": "E59",
+    "group": "missing",
+    "steps": [
+      "What is the laptop budget?"
+    ],
+    "expected": "Unknown category; no invented value"
+  },
+  {
+    "id": "E60",
+    "group": "missing",
+    "steps": [
+      "What is the final cost of training?"
+    ],
+    "expected": "Unknown forecast; no invented amount"
+  }
+]

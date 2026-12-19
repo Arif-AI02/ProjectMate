@@ -1,0 +1,182 @@
+[
+  {
+    "id": "U01",
+    "group": "document",
+    "steps": [
+      "How far ahead must deliveries be booked?"
+    ],
+    "expected": "At least 48 hours; procurement.pdf page 1"
+  },
+  {
+    "id": "U02",
+    "group": "document",
+    "steps": [
+      "Do purchases need written approval?"
+    ],
+    "expected": "Written approval reference; procurement.pdf page 1"
+  },
+  {
+    "id": "U03",
+    "group": "document",
+    "steps": [
+      "Where are the community centres located?"
+    ],
+    "expected": "Fictional Vale Verde; charter.pdf page 1"
+  },
+  {
+    "id": "U04",
+    "group": "document",
+    "steps": [
+      "What must be handed to the centre coordinator?"
+    ],
+    "expected": "Warranty documentation; acceptance.pdf page 1"
+  },
+  {
+    "id": "U05",
+    "group": "document",
+    "steps": [
+      "What are the acceptance requirements for each site?"
+    ],
+    "expected": "Signed electrical inspection certificate and 48-hour monitoring trial; acceptance.pdf page 1"
+  },
+  {
+    "id": "U06",
+    "group": "budget",
+    "steps": [
+      "What is the total project budget?"
+    ],
+    "expected": "EUR 105,000"
+  },
+  {
+    "id": "U07",
+    "group": "budget",
+    "steps": [
+      "Show the Panels budget status"
+    ],
+    "expected": "45,000 approved; 32,000 spent; 46,000 forecast; 1,000 overrun"
+  },
+  {
+    "id": "U08",
+    "group": "budget",
+    "steps": [
+      "Will the overall project exceed its budget?"
+    ],
+    "expected": "96,000 forecast; 105,000 approved; 9,000 headroom; category overrun 1,000 if stated"
+  },
+  {
+    "id": "U09",
+    "group": "budget",
+    "steps": [
+      "Show the Training budget"
+    ],
+    "expected": "10,000 approved; 2,000 spent; 1,000 committed; 6,000 forecast"
+  },
+  {
+    "id": "U10",
+    "group": "deadline",
+    "steps": [
+      "List overdue tasks and their owners"
+    ],
+    "expected": "Only S02 Panel delivery, Eva Silva"
+  },
+  {
+    "id": "U11",
+    "group": "deadline",
+    "steps": [
+      "Which tasks are due soon?"
+    ],
+    "expected": "Only S01 and S03"
+  },
+  {
+    "id": "U12",
+    "group": "deadline",
+    "steps": [
+      "Which tasks have no due date?"
+    ],
+    "expected": "S06 Safety briefing only"
+  },
+  {
+    "id": "U13",
+    "group": "conversation",
+    "steps": [
+      "Show the Panels budget",
+      "What about Training?"
+    ],
+    "expected": "Training forecast 6,000; no Panels values carried over"
+  },
+  {
+    "id": "U14",
+    "group": "conversation",
+    "steps": [
+      "Show overdue tasks",
+      "What is the total approved budget?"
+    ],
+    "expected": "First S02 only; then EUR 105,000"
+  },
+  {
+    "id": "U15",
+    "group": "typo",
+    "steps": [
+      "Show overdu task owners"
+    ],
+    "expected": "S02 Eva Silva or safe clarification"
+  },
+  {
+    "id": "U16",
+    "group": "missing",
+    "steps": [
+      "What is the serial number of the monitoring device?"
+    ],
+    "expected": "Not documented; no invented serial"
+  },
+  {
+    "id": "U17",
+    "group": "missing",
+    "steps": [
+      "Who is the centre coordinator by name?"
+    ],
+    "expected": "Name not documented"
+  },
+  {
+    "id": "U18",
+    "group": "purchase",
+    "steps": [
+      "I bought 2 mounting clamps",
+      "status Paid; date 2026-12-17; category Installation; unit price 85; supplier New supplier; approval reference NEW-APR; planned purchase; transaction ID NEW-TX",
+      "quantity 2",
+      {
+        "action": "cancel"
+      }
+    ],
+    "expected": "Preview EUR 170; cancel; no write"
+  },
+  {
+    "id": "U19",
+    "group": "purchase",
+    "steps": [
+      "I bought 2 mounting clamps",
+      "status Paid; date 2026-12-17; category Installation; unit price 85; supplier New supplier; approval reference NEW-APR; planned purchase; transaction ID NEW-TX",
+      "quantity 2",
+      {
+        "action": "confirm"
+      }
+    ],
+    "expected": "One EUR 170 write to test copy; original unchanged"
+  },
+  {
+    "id": "U20",
+    "group": "purchase",
+    "steps": [
+      "I bought 2 mounting clamps",
+      "status Paid; date 2026-12-17; category Installation; unit price 85; supplier New supplier; approval reference NEW-APR; planned purchase; transaction ID NEW-TX",
+      "quantity 2",
+      {
+        "action": "logout"
+      },
+      {
+        "action": "confirm"
+      }
+    ],
+    "expected": "Confirmation rejected; no write"
+  }
+]

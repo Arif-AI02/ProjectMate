@@ -1,0 +1,96 @@
+# ProjectMate
+
+Intelligent Assistant for Project Management Knowledge Support and Task Management
+
+Final year project by Md Ariful Islam, Asia Pacific University (2026).
+
+ProjectMate combines a domain-adapted language model with document retrieval and deterministic Python operations. The local web interface supports project questions, budget and deadline risks, confirmed purchase recording and scheduled email reports.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    U[Browser: chat and dashboard] --> A[FastAPI]
+    A --> O[Orchestration engine]
+    O --> R[PDF retrieval]
+    R --> M[Fine-tuned LLM via llama.cpp]
+    O --> M
+    O --> B[Python validation and calculations]
+    B --> X[Editable Excel workbooks]
+    R --> P[Project PDFs]
+    A --> H[SQLite conversation history]
+    B --> L[Purchase audit log]
+    S[Independent scheduler] --> X
+    S --> N[Risk alerts and weekly SMTP reports]
+```
+
+## Features
+
+- Grounded document Q&A with source references and direct extraction for recognised questions.
+- Budget forecasts and deadline checks calculated in Python.
+- Purchase previews, confirmation, duplicate detection, backups and audit records. Writes are restricted to a test workbook.
+- Scheduled risk monitoring, deduplicated notifications and weekly reports.
+
+## Run locally
+
+Use Python 3.12 and a compatible llama.cpp server. From the repository root:
+
+```bash
+python -m venv .venv
+# Activate the environment for your operating system.
+python -m pip install -r requirements.txt
+```
+
+Download the model separately from [Hugging Face](https://huggingface.co/Arif-AI02/projectmate-v2-gguf) (private; authorised access required). The file is `projectmate-v2-q4_k_m.gguf`, SHA-256 `ce10ae95f8da5bdcb47344ba9ff106c4e08edfc8625bc962b4dd6747c706f5e8`. The benchmark used llama.cpp commit `4530d1c836d84d77a9956e2f2d7d575cf0ccb0b2`.
+
+Start inference in one terminal (use the full executable path if needed):
+
+```bash
+llama-server -m projectmate-v2-q4_k_m.gguf --host 127.0.0.1 --port 8080 -c 2048 -t 4 -tb 4 -b 256 -ub 128 --jinja --parallel 1
+```
+
+In another terminal, activate the environment and start the web server:
+
+```bash
+python -m uvicorn pm_web:app --host 127.0.0.1 --port 8512
+```
+
+Open http://127.0.0.1:8512. For manager actions, set `PROJECTMATE_MANAGER_PASSWORD` in the web server process before starting it. Without a password the app is read-only. On Windows, the optional `Start_ProjectMate_Web.ps1` launcher prompts securely; adjust its llama-server executable path to your installation.
+
+## Editable demonstration data
+
+Two fictional projects are included: StartLine (BDT) and Malaysia laptop refresh (RM). Each has a normal Excel workbook and PDF documents. See [manual Excel demonstration](docs/EXCEL_DEMO.md) for which workbook to edit and how to demonstrate a budget or task change.
+
+## Testing and evaluation
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The regression suite uses synthetic fixtures and mocked model calls. Separate evaluation runners are included in `evaluation_5a` and `evaluation_5c`. They require a running model for language questions. See [evaluation notes](docs/EVALUATION.md).
+
+The [GPU benchmark record](docs/projectmate_gpu_benchmark.json) reports 17.26 seconds on local CPU and 1.09 seconds on a Colab T4 for one prompt (51 generated tokens), approximately 15.9x faster. Runtime configurations differ; this is not an end-to-end application benchmark.
+
+## Repository layout
+
+- Root Python modules: application, inference, retrieval, business logic and monitoring.
+- `web/`: HTML, CSS and JavaScript interface.
+- `projects/`: editable fictional project workbooks and PDFs.
+- `tests/`: automated regression tests.
+- `evaluation_5a/`, `evaluation_5c/`: reproducible synthetic evaluation fixtures and runners.
+- `docs/`: technical guide, demonstration instructions and evaluation notes.
+
+## Scope and limitations
+
+Local research prototype; full cloud hosting is not deployed. The model is fine-tuned using QLoRA and quantised to Q4_K_M GGUF. Model weights and training data are not bundled. The shared manager password and local audit files are not production identity or tamper-proof accounting controls. Do not expose the local services publicly. Check source evidence and use fictional data. Email is opt-in and requires separate credentials. See [technical guide](docs/TECHNICAL_GUIDE.md).
+
+Publication and reuse are subject to applicable university and third-party model terms.
+
+## Research assets and daily reporting
+
+- [Dataset generation and Kaggle dataset](dataset/README.md)
+- [Original training notebook link](training/README.md)
+- [Model download and checksum](models/README.md)
+- [Research benchmark](research/README.md)
+
+The daily email upgrade is included. Configure credentials locally with `save_email_credentials.ps1` and register monitoring with `enable_scheduled_email.ps1`. Start the application first to create the active test workbook. Daily reports use saved workbook values and are deduplicated by date; weekly and risk alerts remain enabled. Scheduled execution requires an available Windows session and network. Never commit credentials or generated records. Expanded project PDFs include fictional proposed procedures.

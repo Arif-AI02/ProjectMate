@@ -1,0 +1,28 @@
+{
+    "project": "ProjectMate",
+    "model": "ProjectMate V2 Qwen3.5-4B",
+    "quantization": "Q4_K_M",
+    "environment": "Google Colab",
+    "gpu": "NVIDIA Tesla T4",
+    "cuda": "13.0",
+    "context_size": 4096,
+    "timestamp": "2026-12-18T13:07:42.811556+00:00",
+    "prompt": "Explain what project management is in three short sentences.",
+    "response": "Project management is the discipline of planning, executing, and closing projects to achieve specific goals within defined constraints. It involves coordinating resources, managing risks, and ensuring timely delivery of value. Ultimately, it provides the framework for turning strategic objectives into tangible results.",
+    "finish_reason": "stop",
+    "response_time_seconds": 1.0878716430006534,
+    "timings": {
+        "cache_n": 0,
+        "prompt_n": 23,
+        "prompt_ms": 139.46,
+        "prompt_per_token_ms": 6.063478260869566,
+        "prompt_per_second": 164.92184138821167,
+        "predicted_n": 51,
+        "predicted_ms": 942.121,
+        "predicted_per_token_ms": 18.84242,
+        "predicted_per_second": 53.07173919273639
+    },
+    "cpu_reference_seconds": 17.26,
+    "speedup": 15.865842363895162,
+    "latency_reduction_percent": 93.69715154692553
+}

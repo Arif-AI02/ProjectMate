@@ -1,0 +1,10 @@
+{
+  "project_id": "SOL-EVAL-001",
+  "name": "SunBridge Community Solar",
+  "currency": "EUR",
+  "timezone": "Europe/Lisbon",
+  "owners": [
+    "Eva Silva"
+  ],
+  "workbook": "budget.xlsx"
+}

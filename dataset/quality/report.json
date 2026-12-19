@@ -1,0 +1,130 @@
+{
+  "data/train": {
+    "count": 73715,
+    "tasks": {
+      "doc_qa": 36000,
+      "router": 13715,
+      "purchase": 16000,
+      "summary": 8000
+    },
+    "exact_duplicates": 0,
+    "cross_split_exact_matches": 0,
+    "user_turns": {
+      "1": 73715
+    },
+    "noise": {
+      "medium": 5548,
+      "clean": 55764,
+      "heavy": 7329,
+      "light": 5074
+    }
+  },
+  "conversations/train": {
+    "count": 8000,
+    "tasks": {
+      "conversation": 8000
+    },
+    "exact_duplicates": 0,
+    "cross_split_exact_matches": 0,
+    "user_turns": {
+      "2": 800,
+      "3": 1600,
+      "4": 800,
+      "7": 800,
+      "5": 800,
+      "6": 800,
+      "9": 800,
+      "10": 1600
+    },
+    "noise": {
+      "not labelled": 8000
+    }
+  },
+  "data/validation": {
+    "count": 9211,
+    "tasks": {
+      "doc_qa": 4500,
+      "router": 1711,
+      "purchase": 2000,
+      "summary": 1000
+    },
+    "exact_duplicates": 0,
+    "cross_split_exact_matches": 0,
+    "user_turns": {
+      "1": 9211
+    },
+    "noise": {
+      "medium": 726,
+      "light": 628,
+      "clean": 6899,
+      "heavy": 958
+    }
+  },
+  "conversations/validation": {
+    "count": 1000,
+    "tasks": {
+      "conversation": 1000
+    },
+    "exact_duplicates": 0,
+    "cross_split_exact_matches": 0,
+    "user_turns": {
+      "2": 100,
+      "3": 200,
+      "4": 100,
+      "7": 100,
+      "5": 100,
+      "6": 100,
+      "9": 100,
+      "10": 200
+    },
+    "noise": {
+      "not labelled": 1000
+    }
+  },
+  "data/test": {
+    "count": 9214,
+    "tasks": {
+      "doc_qa": 4500,
+      "router": 1714,
+      "purchase": 2000,
+      "summary": 1000
+    },
+    "exact_duplicates": 0,
+    "cross_split_exact_matches": 0,
+    "user_turns": {
+      "1": 9214
+    },
+    "noise": {
+      "medium": 674,
+      "clean": 6954,
+      "heavy": 938,
+      "light": 648
+    }
+  },
+  "conversations/test": {
+    "count": 1000,
+    "tasks": {
+      "conversation": 1000
+    },
+    "exact_duplicates": 0,
+    "cross_split_exact_matches": 0,
+    "user_turns": {
+      "2": 100,
+      "3": 200,
+      "4": 100,
+      "7": 100,
+      "5": 100,
+      "6": 100,
+      "9": 100,
+      "10": 200
+    },
+    "noise": {
+      "not labelled": 1000
+    }
+  },
+  "project_overlap": {
+    "train_validation": 0,
+    "train_test": 0,
+    "validation_test": 0
+  }
+}
