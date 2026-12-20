@@ -6,7 +6,7 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688)
 ![AI Model](https://img.shields.io/badge/AI-Qwen3.5--4B-purple)
 ![Inference](https://img.shields.io/badge/Inference-llama.cpp-orange)
-![Tests](https://img.shields.io/badge/Tests-75%2F75%20Passed-brightgreen)
+[![ProjectMate Tests](https://github.com/Arif-AI02/ProjectMate/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Arif-AI02/ProjectMate/actions/workflows/tests.yml)
 ![Deployment](https://img.shields.io/badge/Deployment-Local%20AI-blue)
 ![FYP](https://img.shields.io/badge/FYP-2026-red)
 
@@ -241,6 +241,7 @@ Publication and reuse are subject to applicable university and third-party model
 - [Research benchmark](research/README.md)
 
 The daily email upgrade is included. Configure credentials locally with `save_email_credentials.ps1` and register monitoring with `enable_scheduled_email.ps1`. Start the application first to create the active test workbook. Daily reports use saved workbook values and are deduplicated by date; weekly and risk alerts remain enabled. Scheduled execution requires an available Windows session and network. Never commit credentials or generated records. Expanded project PDFs include fictional proposed procedures.
+
 
 
 
