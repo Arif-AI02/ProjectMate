@@ -32,8 +32,99 @@ Final year project by Md Ariful Islam, Asia Pacific University (2026).
 
 ProjectMate combines a domain-adapted language model with document retrieval and deterministic Python operations. The local web interface supports project questions, budget and deadline risks, confirmed purchase recording and scheduled email reports.
 
-## Architecture
+## AI Model Development and Evaluation
 
+ProjectMate uses a domain-adapted Qwen3.5-4B language model fine-tuned for project management knowledge retrieval, intent classification, purchase information extraction and summarisation.
+
+### Training Dataset
+
+| Dataset component | Samples |
+|---|---:|
+| Single-turn samples | 92,140 |
+| Multi-turn conversations | 10,000 |
+| Total | 102,140 |
+| Training split | 81,715 |
+| Validation split | 10,211 |
+| Testing split | 10,214 |
+
+The dataset includes project management questions, financial records, purchase requests, conversational follow-ups, spelling errors and incomplete information.
+
+### Model Evaluation
+
+Three model versions were evaluated using strict matching criteria.
+
+| Model | Held-out evaluation (50 cases) | Challenge evaluation (20 cases) |
+|---|---:|---:|
+| Base Qwen3.5-4B | 18% | 30% |
+| Fine-tuned V1 | 100% | 60% |
+| Fine-tuned V2 | 98% | 65% |
+
+### Purchase Information Extraction
+
+| Model | Correct fields | Field accuracy |
+|---|---:|---:|
+| Base model | 68/180 | 37.78% |
+| Fine-tuned V1 | 169/180 | 93.89% |
+| Fine-tuned V2 | 176/180 | 97.78% |
+
+V2 was selected for deployment because of its improved purchase-field extraction and challenge evaluation performance.
+
+The challenge evaluation influenced the development of V2 and should not be treated as a fully independent test set.
+
+### Model Deployment
+
+| Configuration | Details |
+|---|---|
+| Base model | Qwen3.5-4B |
+| Fine-tuning method | LoRA |
+| Quantization | Q4_K_M |
+| Model format | GGUF |
+| Quantized model size | Approximately 2.55 GiB |
+| Inference engine | llama.cpp |
+| Application backend | FastAPI |
+| Deployment | Local inference |
+
+### CPU and GPU Inference Benchmark
+
+| Metric | Intel Core i5-7300U | NVIDIA T4 GPU |
+|---|---:|---:|
+| Response time | 17.26 seconds | 1.09 seconds |
+| Generation speed | 3.50 tokens/s | 53.07 tokens/s |
+
+Observed GPU speedup: approximately 15.87x.
+
+Response time reduction: approximately 93.70%.
+
+This benchmark uses a single prompt and is not a comprehensive end-to-end application performance comparison.
+
+### Application Testing
+
+![Tests](https://img.shields.io/badge/Automated%20Tests-75%2F75%20Passed-brightgreen)
+
+| Metric | Result |
+|---|---:|
+| Automated test cases | 75 |
+| Passed | 75 |
+| Failed | 0 |
+| Test pass rate | 100% |
+| Recorded execution time | 12.47 seconds |
+
+The automated tests cover conversational behaviour, document retrieval, financial calculations, purchase validation, security controls, deadline monitoring, email delivery logic and duplicate notification prevention.
+
+Application test pass rate is separate from language model accuracy.
+
+### Research Limitations
+
+- The training dataset is predominantly synthetic.
+- Model evaluation uses limited sample sizes.
+- Local CPU inference can be slower for complex language model requests.
+- Financial calculations and workbook modifications require deterministic Python validation.
+- GPU benchmark results represent a single inference experiment.
+
+---
+
+
+## Architecture
 ProjectMate uses a hybrid architecture combining a fine-tuned language model with deterministic Python operations.
 
 ```mermaid
@@ -150,6 +241,7 @@ Publication and reuse are subject to applicable university and third-party model
 - [Research benchmark](research/README.md)
 
 The daily email upgrade is included. Configure credentials locally with `save_email_credentials.ps1` and register monitoring with `enable_scheduled_email.ps1`. Start the application first to create the active test workbook. Daily reports use saved workbook values and are deduplicated by date; weekly and risk alerts remain enabled. Scheduled execution requires an available Windows session and network. Never commit credentials or generated records. Expanded project PDFs include fictional proposed procedures.
+
 
 
 
