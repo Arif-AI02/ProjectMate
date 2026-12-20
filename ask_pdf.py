@@ -140,6 +140,15 @@ def _answer(folder, question):
     # Find evidence and prepare the document answer.
     broad = bool(re.search('\\b(explain|overview|offer|describe|about|summari[sz]e)\\b', question, re.I))
     pages = list(search(folder, question, limit=3 if broad else 2))
+    if re.search(r'\b(?:summary|summari[sz]e|overview)\b', question, re.I) and re.search(r'\bproject\b', question, re.I):
+        from search_pdfs import extracted, signature
+        charter = [
+            p for p in extracted(signature(folder))
+            if p['file'] == 'project_charter.pdf'
+        ]
+        if charter:
+            pages = charter[:3]
+            broad = True
     if not pages:
         return NO_ANSWER
     sources = '\n'.join((f"[S{i}] {excerpt(p['text'], question, limit=500 if broad else 400)}" for i, p in enumerate(pages, 1)))

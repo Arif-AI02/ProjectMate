@@ -9,6 +9,29 @@ from search_pdfs import extracted, signature
 def direct_answer(folder, question):
     # Return a direct answer only when the document supports it.
     q = ' '.join(question.casefold().strip(' ?. !').split())
+
+    # Retrieve course information directly from the catalogue.
+    if re.search(r'\b(?:courses?|scratch|python|electronics|robotics)\b', q) and re.search(r'\b(?:offer|age|ages|catalogue|list)\b', q):
+        pages = [
+            p for p in extracted(signature(folder))
+            if p['file'] == 'course_catalogue.pdf'
+        ]
+        if pages:
+            parts = []
+            refs = []
+            for i, p in enumerate(pages, 1):
+                lines = p['text'].splitlines()
+                body = ' '.join(
+                    line.strip() for line in lines
+                    if line.strip()
+                    and not line.strip().isdigit()
+                    and not line.startswith('Synthetic demonstration document')
+                    and not re.match(r'^[\w-]+ \| ', line)
+                )
+                parts.append(body + f" [S{i}]")
+                refs.append(f"[S{i}] {p['file']}, page {p['page']}")
+            return '\n\n'.join(parts + refs)
+
     # Read complete charter sections rather than cutting a sentence in half.
     if re.search(r'\b(?:mission|vision)\b', q) or q.startswith('what is '):
         for page in extracted(signature(folder)):

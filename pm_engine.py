@@ -50,6 +50,12 @@ def fast_route(message, context=None, categories=()):
     def decision(intent, **kwargs):
         # Handle decision.
         return dict(intent=intent, question=message, **kwargs)
+
+    # Recognize course catalogue questions without model routing.
+    if re.search(r'\b(?:courses?|scratch|python|electronics|robotics)\b', q) and re.search(r'\b(?:offer|age|ages|catalogue|list)\b', q):
+        if not re.search(r'\b(?:purchase|buy|record|spent|budget|cost|price|deadline|task)\b', q):
+            return decision('doc_question')
+
     # Route clear financial and task questions before asking the model.
     q = re.sub(r'\bspnd\b', 'spent', q)
     q = re.sub(r'\bmarkting\b', 'marketing', q)
@@ -64,7 +70,8 @@ def fast_route(message, context=None, categories=()):
     if re.search(r'\b(?:categories|category)\b', q) and re.search(r'\b(?:exceed|overrun|overspend)\b', q):
         return decision('budget_overrun')
     if re.search(r'\btasks?\b', q) and 'overdue' in q and 'policy' not in q:
-        return decision('task_deadlines', period='overdue')
+        period = 'overdue_and_due_soon' if 'due soon' in q else 'overdue'
+        return decision('task_deadlines', period=period)
     if re.search(r'\b(?:actions|steps|recommendations)\b', q) and 'risk' in q:
         return decision('risk_advice')
     if 'mission' in q and 'vision' in q:
@@ -261,7 +268,7 @@ def task_reply(tasks, period):
     # Turn matching tasks into a readable answer.
     if not tasks:
         return 'There are no matching open tasks.'
-    label = {'overdue': 'overdue', 'due_soon': 'due soon', 'this_week': 'due this calendar week', 'no_due_date': 'without a due date'}.get(period, 'requiring attention')
+    label = {'overdue_and_due_soon': 'overdue or due soon', 'overdue': 'overdue', 'due_soon': 'due soon', 'this_week': 'due this calendar week', 'no_due_date': 'without a due date'}.get(period, 'requiring attention')
     lines = [f'There are **{len(tasks)} open tasks {label}**.', '', '| Task | Owner | Due | Status | Source |', '|---|---|---|---|---|']
     for t in tasks:
         lines.append('| ' + ' | '.join((cell(x) for x in [t['Task ID'] + ' ' + t['Task'], t['Owner'], str(t['Due date'] or 'Not set')[:10], t['risk'], f"Tasks row {t['_row']}"])) + ' |')
@@ -384,6 +391,12 @@ def respond(message, thread, folder, path, project, actor, authorized):
                 reply = advice(folder / 'docs', question)
             elif intent == 'doc_question':
                 reply = answer(folder / 'docs', question)
+                if re.search(r'\\b(?:summary|summari[sz]e|overview)\\b', question, re.I) and re.search(r'\\bproject\\b', question, re.I):
+                    if re.search(r'\\b(?:entire|executive|short|brief|bullet)\\b', question, re.I):
+                        facts = facts_once()
+                        total = sum(r['budget'] for r in facts['categories'])
+                        reply += "\\n\\nApproved project budget: " + money(total, project['currency']) + ". Source: Allocations worksheet."
+
             elif intent == 'next_tasks':
                 facts = facts_once()
                 active = sorted(facts['tasks'], key=lambda t: (not bool(t['Due date']), str(t['Due date'] or '')))
@@ -432,6 +445,8 @@ def respond(message, thread, folder, path, project, actor, authorized):
                         due = date.fromisoformat(str(t['Due date'])[:10]) if t['Due date'] else None
                         monday = today - timedelta(days=today.weekday())
                         include = t['risk'] == 'Overdue' if period == 'overdue' else t['risk'] == 'No due date' if period == 'no_due_date' else t['risk'] == 'Due soon' if period == 'due_soon' else bool(due and monday <= due <= monday + timedelta(days=6)) if period == 'this_week' else t['risk'] != 'Upcoming'
+                        if period == 'overdue_and_due_soon':
+                            include = t['risk'] in {'Overdue', 'Due soon'}
                         if include:
                             matching.append(t)
                     lines.append(task_reply(matching, period))
