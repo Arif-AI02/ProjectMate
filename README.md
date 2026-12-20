@@ -178,31 +178,207 @@ Scheduled monitoring operates independently of the conversational interface.
 - Purchase previews, confirmation, duplicate detection, backups and audit records. Writes are restricted to a test workbook.
 - Scheduled risk monitoring, deduplicated notifications and weekly reports.
 
-## Run locally
+## Installation and Execution
 
-Use Python 3.12 and a compatible llama.cpp server. From the repository root:
+### 1. System Requirements
 
-```bash
+| Component | Recommended configuration |
+|---|---|
+| Operating system | Windows 10 or Windows 11 (64-bit) |
+| Python | 3.12 |
+| RAM | 8 GB minimum recommended, 16 GB preferred |
+| Free storage | At least 5 GB |
+| Processor | 64-bit CPU compatible with the llama.cpp build |
+| GPU | Optional |
+| Browser | Chrome, Edge or Firefox |
+| Internet | Required for initial setup and email delivery |
+
+ProjectMate supports local CPU inference without requiring a dedicated GPU or a paid AI API.
+
+### 2. Clone the Repository
+
+Install Git and Python before continuing.
+
+```powershell
+git clone https://github.com/Arif-AI02/ProjectMate.git
+cd ProjectMate
+```
+
+The repository is private. Authorised users must have repository access before cloning.
+
+### 3. Install Python Dependencies
+
+Create a dedicated Python virtual environment.
+
+```powershell
 python -m venv .venv
-# Activate the environment for your operating system.
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
+python -m pip install pytest
 ```
 
-Download the model separately from [Hugging Face](https://huggingface.co/Arif-AI02/projectmate-v2-gguf) (private; authorised access required). The file is `projectmate-v2-q4_k_m.gguf`, SHA-256 `ce10ae95f8da5bdcb47344ba9ff106c4e08edfc8625bc962b4dd6747c706f5e8`. The benchmark used llama.cpp commit `4530d1c836d84d77a9956e2f2d7d575cf0ccb0b2`.
+### 4. Download the Fine-tuned AI Model
 
-Start inference in one terminal (use the full executable path if needed):
+Model repository:
 
-```bash
-llama-server -m projectmate-v2-q4_k_m.gguf --host 127.0.0.1 --port 8080 -c 2048 -t 4 -tb 4 -b 256 -ub 128 --jinja --parallel 1
+https://huggingface.co/Arif-AI02/projectmate-v2-gguf
+
+Download the following file using an authorised Hugging Face account:
+
+```text
+projectmate-v2-q4_k_m.gguf
 ```
 
-In another terminal, activate the environment and start the web server:
+Place the model file in the ProjectMate repository root.
 
-```bash
-python -m uvicorn pm_web:app --host 127.0.0.1 --port 8512
+| Model property | Value |
+|---|---|
+| Model architecture | Qwen3.5-4B |
+| Quantization | Q4_K_M |
+| Format | GGUF |
+| File size | 2,741,248,992 bytes |
+
+Verify the downloaded model:
+
+```powershell
+Get-FileHash .\projectmate-v2-q4_k_m.gguf -Algorithm SHA256
 ```
 
-Open http://127.0.0.1:8512. For manager actions, set `PROJECTMATE_MANAGER_PASSWORD` in the web server process before starting it. Without a password the app is read-only. On Windows, the optional `Start_ProjectMate_Web.ps1` launcher prompts securely; adjust its llama-server executable path to your installation.
+Expected SHA-256:
+
+```text
+ce10ae95f8da5bdcb47344ba9ff106c4e08edfc8625bc962b4dd6747c706f5e8
+```
+
+Model weights are stored separately and must not be committed to GitHub.
+
+### 5. Install llama.cpp
+
+Download the Windows CPU build from the official llama.cpp releases:
+
+https://github.com/ggml-org/llama.cpp/releases
+
+The tested launcher expects build b12359 at the following location:
+
+```text
+%USERPROFILE%\Downloads\llama-b12359-bin-win-cpu-x64\
+```
+
+Extract the complete release archive into this directory.
+
+The directory must contain llama-server.exe and its required libraries.
+
+If another compatible build or installation directory is used, update the executable path in Start_ProjectMate_Web.ps1.
+
+### 6. Verify the Installation
+
+The essential local files should follow this structure:
+
+```text
+ProjectMate/
+|-- Start_ProjectMate_Web.ps1
+|-- projectmate-v2-q4_k_m.gguf
+|-- requirements.txt
+|-- pm_web.py
+|-- pm_engine.py
+|-- projects/
+|-- web/
+|-- tests/
+|-- .venv/
+```
+
+### 7. Launch ProjectMate
+
+From the repository root, run:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+.\.venv\Scripts\Activate.ps1
+.\Start_ProjectMate_Web.ps1
+```
+
+The launcher starts the local inference server, verifies model readiness and starts the web application.
+
+When prompted for a manager password:
+
+- Leave the password blank for read-only operation.
+- Enter a private password to enable authorised management operations.
+
+Do not store or commit the manager password.
+
+Open the following address in a web browser:
+
+http://127.0.0.1:8512
+
+### 8. Demonstration Questions
+
+Example questions for evaluating the application:
+
+- What is StartLine?
+- What are the mission and vision of StartLine?
+- How much have we spent on marketing?
+- Which budget categories are forecast to exceed their allocations?
+- Which project tasks are overdue?
+- What tasks are due this week?
+
+Purchase recording requires manager authorisation, complete purchase information and explicit confirmation.
+
+The demonstration uses a test workbook to protect the original project records.
+
+### 9. Optional Email Automation
+
+Email reporting is optional and is not required for normal conversational operation.
+
+Start the application first to initialise the active test workbook.
+
+Configure local email credentials:
+
+```powershell
+.\save_email_credentials.ps1
+```
+
+Register scheduled monitoring:
+
+```powershell
+.\enable_scheduled_email.ps1
+```
+
+ProjectMate supports daily project reports, weekly summaries and risk notifications.
+
+Scheduled execution requires an available Windows environment and network connectivity.
+
+Credentials and generated notification records must not be committed to GitHub.
+
+### 10. Run Automated Tests
+
+```powershell
+python -m pytest tests/ -v
+```
+
+The automated application test suite can run without downloading the language model or configuring live SMTP credentials.
+
+GitHub Actions also executes the test suite automatically when changes are pushed to the main branch.
+
+### 11. Troubleshooting
+
+| Problem | Suggested solution |
+|---|---|
+| Python command not found | Install Python and enable PATH configuration |
+| Server executable or model missing | Verify the executable path and GGUF filename |
+| Model server not ready | Allow additional loading time and inspect server output |
+| Port 8080 occupied | Inspect the existing inference server |
+| Port 8512 occupied | Stop the previous ProjectMate web server |
+| PowerShell script blocked | Enable execution for the current PowerShell session |
+| Slow AI responses | Close unnecessary applications or use compatible GPU inference |
+| Email delivery failure | Verify SMTP credentials and network connectivity |
+| Repository access denied | Request authorised GitHub or Hugging Face access |
+
+To stop the web application, press Ctrl+C in its PowerShell terminal. The separate inference server can be stopped when it is no longer needed.
+
+---
+
 
 ## Editable demonstration data
 
@@ -241,6 +417,7 @@ Publication and reuse are subject to applicable university and third-party model
 - [Research benchmark](research/README.md)
 
 The daily email upgrade is included. Configure credentials locally with `save_email_credentials.ps1` and register monitoring with `enable_scheduled_email.ps1`. Start the application first to create the active test workbook. Daily reports use saved workbook values and are deduplicated by date; weekly and risk alerts remain enabled. Scheduled execution requires an available Windows session and network. Never commit credentials or generated records. Expanded project PDFs include fictional proposed procedures.
+
 
 
 
