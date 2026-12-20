@@ -1,4 +1,15 @@
-# ProjectMate
+﻿# ProjectMate
+
+## Application Preview
+
+ProjectMate V4 running locally with the fine-tuned AI model.
+
+![ProjectMate Interface](screenshots/projectmate-screenshot-1.png)
+
+![ProjectMate Demonstration](screenshots/projectmate-screenshot-2.png)
+
+---
+
 
 Intelligent Assistant for Project Management Knowledge Support and Task Management
 
@@ -94,3 +105,4 @@ Publication and reuse are subject to applicable university and third-party model
 - [Research benchmark](research/README.md)
 
 The daily email upgrade is included. Configure credentials locally with `save_email_credentials.ps1` and register monitoring with `enable_scheduled_email.ps1`. Start the application first to create the active test workbook. Daily reports use saved workbook values and are deduplicated by date; weekly and risk alerts remain enabled. Scheduled execution requires an available Windows session and network. Never commit credentials or generated records. Expanded project PDFs include fictional proposed procedures.
+
