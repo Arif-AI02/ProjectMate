@@ -34,21 +34,51 @@ ProjectMate combines a domain-adapted language model with document retrieval and
 
 ## Architecture
 
+ProjectMate uses a hybrid architecture combining a fine-tuned language model with deterministic Python operations.
+
 ```mermaid
 flowchart TD
-    U[Browser: chat and dashboard] --> A[FastAPI]
-    A --> O[Orchestration engine]
-    O --> R[PDF retrieval]
-    R --> M[Fine-tuned LLM via llama.cpp]
-    O --> M
-    O --> B[Python validation and calculations]
-    B --> X[Editable Excel workbooks]
-    R --> P[Project PDFs]
-    A --> H[SQLite conversation history]
-    B --> L[Purchase audit log]
-    S[Independent scheduler] --> X
-    S --> N[Risk alerts and weekly SMTP reports]
+    U["User / Project Manager"] --> UI["ProjectMate Web Interface"]
+    UI --> API["FastAPI Backend"]
+    API --> ENGINE["Python Orchestration Engine"]
+
+    ENGINE <--> AI["Fine-tuned Qwen3.5-4B"]
+    AI <--> LLM["Local llama.cpp Inference"]
+
+    ENGINE --> DOC["Document Retrieval"]
+    ENGINE --> BUDGET["Budget and Risk Analysis"]
+    ENGINE --> PURCHASE["Authorised Purchase Recording"]
+    ENGINE <--> DB[("SQLite Chat History")]
+
+    DOC --> PDF[("PDF Knowledge Base")]
+    BUDGET --> EXCEL[("Excel Project Workbook")]
+    PURCHASE --> VALIDATE["Validation and Confirmation"]
+    VALIDATE --> EXCEL
+    VALIDATE --> AUDIT["Transaction Audit Log"]
+
+    TIMER["Windows Task Scheduler"] --> MONITOR["Project Monitoring"]
+    EXCEL --> MONITOR
+    MONITOR --> REPORT["Risk Alerts and Daily / Weekly Reports"]
+    REPORT --> SMTP["SMTP Email Delivery"]
+    SMTP --> U
+
+    classDef interface fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef backend fill:#ccfbf1,stroke:#0d9488,color:#134e4a
+    classDef model fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
+    classDef storage fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef email fill:#dcfce7,stroke:#16a34a,color:#14532d
+
+    class U,UI interface
+    class API,ENGINE,DOC,BUDGET,PURCHASE,VALIDATE backend
+    class AI,LLM model
+    class PDF,EXCEL,DB,AUDIT storage
+    class TIMER,MONITOR,REPORT,SMTP email
 ```
+
+The language model supports natural language understanding and response generation. Python handles financial calculations, deadline checks, purchase validation and controlled workbook updates.
+
+Scheduled monitoring operates independently of the conversational interface.
+
 
 ## Features
 
@@ -120,5 +150,6 @@ Publication and reuse are subject to applicable university and third-party model
 - [Research benchmark](research/README.md)
 
 The daily email upgrade is included. Configure credentials locally with `save_email_credentials.ps1` and register monitoring with `enable_scheduled_email.ps1`. Start the application first to create the active test workbook. Daily reports use saved workbook values and are deduplicated by date; weekly and risk alerts remain enabled. Scheduled execution requires an available Windows session and network. Never commit credentials or generated records. Expanded project PDFs include fictional proposed procedures.
+
 
 
